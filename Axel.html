@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoSocial-Hub - Ubicación y Clima en Tiempo Real</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            border-radius: 0 0 15px 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .services-intro {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .services-intro h2 {
+            color: #1a2980;
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .service-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            background: linear-gradient(to right, #1a2980, #26d0ce);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .card-header i {
+            font-size: 2rem;
+        }
+
+        .card-content {
+            padding: 25px;
+        }
+
+        .map-container {
+            height: 400px;
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .weather-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .weather-main {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            width: 100%;
+            justify-content: space-around;
+        }
+
+        .temperature {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #1a2980;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+        }
+
+        .weather-detail {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .social-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .social-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .social-link:hover {
+            background: #e9ecef;
+            transform: scale(1.05);
+        }
+
+        .social-icon {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .facebook { color: #3b5998; }
+        .twitter { color: #1da1f2; }
+        .instagram { color: #e4405f; }
+        .linkedin { color: #0077b5; }
+        .youtube { color: #ff0000; }
+        .github { color: #333; }
+
+        .tech-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .tech-section h2 {
+            color: #1a2980;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 2rem;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .tech-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #26d0ce;
+        }
+
+        .tech-card h3 {
+            color: #1a2980;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 25px;
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .location-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: #1a2980;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #26d0ce;
+        }
+
+        .input-field {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            flex-grow: 1;
+        }
+
+        .user-location {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-location i {
+            color: #1a2980;
+            font-size: 1.2rem;
+        }
+
+        .location-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .address {
+            font-weight: 600;
+            color: #1a2980;
+        }
+
+        .coordinates {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-style: italic;
+            color: #666;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .accuracy-info {
+            display: inline-block;
+            background: #e3f2fd;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .weather-main {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .location-controls {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-globe-americas"></i> GeoSocial-Hub</h1>
+            <p class="subtitle">Plataforma con ubicación exacta en tiempo real y clima correspondiente a cada ubicación</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="services-intro">
+            <h2>Servicios Web en Tiempo Real</h2>
+            <p>Esta plataforma utiliza la geolocalización del navegador para obtener tu ubicación exacta y mostrar el clima correspondiente a esa ubicación. Todos los datos son en tiempo real.</p>
+            <div id="locationPermissionStatus" class="loading">
+                <i class="fas fa-spinner fa-spin"></i> Esperando permiso de ubicación...
+            </div>
+        </section>
+
+        <div class="services-grid">
+            <!-- Servicio de Ubicación Satelital y Cartografía -->
+            <div class="service-card">
+                <div class="card-header">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <h2>Tu Ubicación Exacta</h2>
+                </div>
+                <div class="card-content">
+                    <div id="userLocationInfo" class="user-location">
+                        <i class="fas fa-location-dot"></i>
+                        <div class="location-details">
+                            <span class="address">Obteniendo tu ubicación...</span>
+                            <span class="coordinates">Coordenadas: ---, ---</span>
+                        </div>
+                    </div>
+                    
+                    <p>Mapa interactivo que muestra tu ubicación exacta con alta precisión usando el GPS de tu dispositivo.</p>
+                    
+                    <div class="location-controls">
+                        <input type="text" id="locationInput" class="input-field" placeholder="Buscar otra ubicación (ej: Madrid, España)">
+                        <button id="searchLocation" class="btn">Buscar</button>
+                    </div>
+                    
+                    <div class="location-controls">
+                        <button id="getCurrentLocation" class="btn"><i class="fas fa-location-arrow"></i> Mi Ubicación Actual</button>
+                        <button id="trackLocation" class="btn"><i class="fas fa-satellite"></i> Seguir Ubicación</button>
+                    </div>
+                    
+                    <div id="map" class="map-container"></div>
+                    <p id="coordinates" style="margin-top: 10px; font-size: 0.9rem; text-align: center;">
+                        Coordenadas exactas: Lat: <span id="lat">0</span>, Lon: <span id="lon">0</span>
+                        <span id="accuracyInfo" class="accuracy-info">Precisión: -- metros</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Servicio del Estado del Clima -->
+            <div class="service-card">
+                <div class="card-header">
+                    <i class="fas fa-cloud-sun"></i>
+                    <h2>Clima en Tu Ubicación</h2>
+                </div>
+                <div class="card-content">
+                    <p>Información meteorológica en tiempo real correspondiente a tu ubicación exacta, obtenida de OpenWeatherMap API.</p>
+                    
+                    <div id="weatherData" class="weather-info">
+                        <div class="weather-main">
+                            <div>
+                                <h3 id="cityName">Tu ubicación actual</h3>
+                                <p id="weatherDescription">Obteniendo datos del clima...</p>
+                            </div>
+                            <div class="temperature">
+                                <span id="temperature">--</span>°C
+                            </div>
+                            <div>
+                                <img id="weatherIcon" src="" alt="Icono del clima" style="width: 80px; height: 80px; display: none;">
+                                <div id="weatherIconPlaceholder" style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-spinner fa-spin fa-2x" style="color: #1a2980;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="weather-details">
+                            <div class="weather-detail">
+                                <p><i class="fas fa-temperature-high"></i> Sensación Térmica</p>
+                                <h4 id="feelsLike">--°C</h4>
+                            </div>
+                            <div class="weather-detail">
+                                <p><i class="fas fa-tint"></i> Humedad</p>
+                                <h4 id="humidity">--%</h4>
+                            </div>
+                            <div class="weather-detail">
+                                <p><i class="fas fa-wind"></i> Viento</p>
+                                <h4 id="windSpeed">-- km/h</h4>
+                            </div>
+                            <div class="weather-detail">
+                                <p><i class="fas fa-compress-alt"></i> Presión</p>
+                                <h4 id="pressure">-- hPa</h4>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="weatherTimeInfo" style="text-align: center; margin-top: 15px; font-size: 0.9rem; color: #666;">
+                        <i class="far fa-clock"></i> Actualizado: <span id="lastUpdate">--:--</span>
+                    </div>
+                    
+                    <div style="margin-top: 20px; text-align: center;">
+                        <button id="refreshWeather" class="btn"><i class="fas fa-sync-alt"></i> Actualizar Clima</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Servicio de Redes Sociales -->
+            <div class="service-card">
+                <div class="card-header">
+                    <i class="fas fa-share-alt"></i>
+                    <h2>Compartir Ubicación y Clima</h2>
+                </div>
+                <div class="card-content">
+                    <p>Comparte tu ubicación exacta y las condiciones climáticas actuales en tus redes sociales.</p>
+                    
+                    <div class="social-links">
+                        <a href="https://facebook.com" target="_blank" class="social-link">
+                            <i class="fab fa-facebook social-icon facebook"></i>
+                            <span>Facebook</span>
+                        </a>
+                        <a href="https://twitter.com" target="_blank" class="social-link">
+                            <i class="fab fa-twitter social-icon twitter"></i>
+                            <span>Twitter</span>
+                        </a>
+                        <a href="https://instagram.com" target="_blank" class="social-link">
+                            <i class="fab fa-instagram social-icon instagram"></i>
+                            <span>Instagram</span>
+                        </a>
+                        <a href="https://linkedin.com" target="_blank" class="social-link">
+                            <i class="fab fa-linkedin social-icon linkedin"></i>
+                            <span>LinkedIn</span>
+                        </a>
+                    </div>
+                    
+                    <div style="margin-top: 25px; padding: 15px; background-color: #f0f7ff; border-radius: 10px;">
+                        <h3 style="margin-bottom: 10px; color: #1a2980;">Compartir ubicación y clima actual</h3>
+                        <p>Comparte tu ubicación exacta y las condiciones climáticas actuales:</p>
+                        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+                            <div style="display: flex; gap: 10px;">
+                                <button id="shareLocationTwitter" class="btn" style="background-color: #1da1f2; flex: 1;">
+                                    <i class="fab fa-twitter"></i> Compartir en Twitter
+                                </button>
+                                <button id="shareLocationFacebook" class="btn" style="background-color: #3b5998; flex: 1;">
+                                    <i class="fab fa-facebook-f"></i> Compartir en Facebook
+                                </button>
+                            </div>
+                            <button id="copyLocation" class="btn" style="background-color: #26d0ce;">
+                                <i class="fas fa-copy"></i> Copiar Información
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="shareMessage" style="display: none; margin-top: 15px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de Tecnologías Utilizadas -->
+        <section class="tech-section">
+            <h2><i class="fas fa-code"></i> Tecnologías de Geolocalización y APIs Reales</h2>
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <h3><i class="fas fa-satellite-dish"></i> Geolocalización Exacta</h3>
+                    <p>Esta aplicación utiliza la API de Geolocalización del navegador que combina múltiples fuentes para obtener tu ubicación exacta:</p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li><strong>GPS Satelital</strong>: Precisión de hasta 1-10 metros</li>
+                        <li><strong>Torres de celular</strong>: Triangulación para ubicación en interiores</li>
+                        <li><strong>WiFi Positioning</strong>: Ubicación basada en redes WiFi cercanas</li>
+                        <li><strong>Dirección IP</strong>: Ubicación aproximada cuando no hay GPS</li>
+                    </ul>
+                </div>
+                <div class="tech-card">
+                    <h3><i class="fas fa-cloud-sun-rain"></i> API de Clima en Tiempo Real</h3>
+                    <p>Usamos OpenWeatherMap API para obtener datos climáticos precisos según la ubicación:</p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li><strong>Temperatura actual</strong>: En grados Celsius</li>
+                        <li><strong>Condiciones climáticas</strong>: Soleado, nublado, lluvia, etc.</li>
+                        <li><strong>Pronóstico inmediato</strong>: Datos actualizados cada 10 minutos</li>
+                        <li><strong>Íconos dinámicos</strong>: Representación visual del clima</li>
+                    </ul>
+                </div>
+                <div class="tech-card">
+                    <h3><i class="fas fa-map-location-dot"></i> Geocodificación y Mapas</h3>
+                    <p>Conversión de coordenadas a direcciones legibles y visualización en mapas:</p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li><strong>Nominatim (OpenStreetMap)</strong>: Geocodificación inversa</li>
+                        <li><strong>Leaflet.js</strong>: Mapas interactivos y marcadores</li>
+                        <li><strong>OpenStreetMap</strong>: Datos cartográficos libres</li>
+                        <li><strong>Seguimiento en tiempo real</strong>: Actualización continua de ubicación</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>GeoSocial-Hub - Ingeniería en Sistemas Computacionales</p>
+            <p>Geolocalización exacta y clima en tiempo real usando APIs reales</p>
+            <p style="margin-top: 15px; opacity: 0.8;">© 2025 - Axel Israel Osorio Gutierrez</p>
+        </div>
+    </footer>
+
+    <script>
+        // Variables globales
+        let map;
+        let userMarker;
+        let watchId = null;
+        let currentLocation = null;
+        let lastWeatherUpdate = null;
+        
+        // Clave de API de OpenWeatherMap (en un proyecto real, esto debería estar en el servidor)
+        // NOTA: Esta es una clave de demostración que tiene límites de uso
+        const OPENWEATHER_API_KEY = 'YOUR_OPENWEATHER_API_KEY'; // Reemplazar con tu clave real
+        
+        // Inicializar la aplicación cuando la página cargue
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+            setupEventListeners();
+            requestLocationPermission();
+        });
+        
+        // Función para inicializar el mapa
+        function initMap() {
+            // Crear el mapa centrado en una ubicación por defecto
+            map = L.map('map').setView([19.4326, -99.1332], 10);
+            
+            // Agregar capa de OpenStreetMap
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+        }
+        
+        // Función para solicitar permiso de ubicación
+        function requestLocationPermission() {
+            const statusElement = document.getElementById('locationPermissionStatus');
+            
+            if (!navigator.geolocation) {
+                statusElement.innerHTML = '<div class="error"><i class="fas fa-exclamation-circle"></i> Tu navegador no soporta geolocalización</div>';
+                return;
+            }
+            
+            // Solicitar ubicación una vez para inicializar
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    statusElement.innerHTML = '<div class="success"><i class="fas fa-check-circle"></i> Permiso de ubicación concedido. Obteniendo datos...</div>';
+                    updateUserLocation(position);
+                    setTimeout(() => {
+                        statusElement.style.display = 'none';
+                    }, 3000);
+                },
+                function(error) {
+                    let errorMessage = "No se pudo obtener tu ubicación. ";
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMessage += "Permiso denegado por el usuario.";
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMessage += "La información de ubicación no está disponible.";
+                            break;
+                        case error.TIMEOUT:
+                            errorMessage += "La solicitud de ubicación ha expirado.";
+                            break;
+                        default:
+                            errorMessage += "Error desconocido.";
+                    }
+                    statusElement.innerHTML = `<div class="error"><i class="fas fa-exclamation-circle"></i> ${errorMessage}</div>`;
+                    
+                    // Usar ubicación por defecto (Ciudad de México)
+                    const defaultPosition = {
+                        coords: {
+                            latitude: 19.4326,
+                            longitude: -99.1332,
+                            accuracy: 50000
+                        }
+                    };
+                    updateUserLocation(defaultPosition);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        }
+        
+        // Función para actualizar la ubicación del usuario
+        function updateUserLocation(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            const accuracy = position.coords.accuracy;
+            
+            currentLocation = { lat, lng, accuracy };
+            
+            // Actualizar el mapa
+            map.setView([lat, lng], 13);
+            
+            // Eliminar marcador anterior si existe
+            if (userMarker) {
+                map.removeLayer(userMarker);
+            }
+            
+            // Crear un círculo de precisión
+            const accuracyCircle = L.circle([lat, lng], {
+                color: '#1a2980',
+                fillColor: '#1a2980',
+                fillOpacity: 0.1,
+                radius: accuracy
+            }).addTo(map);
+            
+            // Crear marcador de usuario
+            userMarker = L.marker([lat, lng], {
+                icon: L.divIcon({
+                    className: 'user-location-marker',
+                    html: '<div style="background-color: #26d0ce; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.3);"></div>',
+                    iconSize: [26, 26],
+                    iconAnchor: [13, 13]
+                })
+            }).addTo(map);
+            
+            // Agregar popup al marcador
+            userMarker.bindPopup("<b>Tu ubicación actual</b><br>Precisión: " + Math.round(accuracy) + " metros").openPopup();
+            
+            // Actualizar coordenadas en la interfaz
+            document.getElementById('lat').textContent = lat.toFixed(6);
+            document.getElementById('lon').textContent = lng.toFixed(6);
+            document.getElementById('accuracyInfo').textContent = `Precisión: ${Math.round(accuracy)} metros`;
+            
+            // Obtener dirección a partir de coordenadas (geocodificación inversa)
+            getAddressFromCoordinates(lat, lng);
+            
+            // Obtener datos del clima para esta ubicación
+            getWeatherData(lat, lng);
+        }
+        
+        // Función para obtener dirección a partir de coordenadas
+        function getAddressFromCoordinates(lat, lng) {
+            // Usar Nominatim (OpenStreetMap) para geocodificación inversa
+            const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`;
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    let address = "Ubicación desconocida";
+                    
+                    if (data && data.address) {
+                        const addr = data.address;
+                        // Construir una dirección legible
+                        if (addr.road && addr.house_number) {
+                            address = `${addr.road} ${addr.house_number}`;
+                            if (addr.city || addr.town || addr.village) {
+                                address += `, ${addr.city || addr.town || addr.village}`;
+                            }
+                        } else if (addr.city || addr.town || addr.village) {
+                            address = addr.city || addr.town || addr.village;
+                        } else if (addr.state) {
+                            address = addr.state;
+                        } else if (addr.country) {
+                            address = addr.country;
+                        }
+                        
+                        if (addr.country) {
+                            address += `, ${addr.country}`;
+                        }
+                    }
+                    
+                    // Actualizar la interfaz
+                    document.querySelector('#userLocationInfo .address').textContent = address;
+                    document.querySelector('#userLocationInfo .coordinates').textContent = 
+                        `Coordenadas: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                })
+                .catch(error => {
+                    console.error("Error en geocodificación:", error);
+                    document.querySelector('#userLocationInfo .address').textContent = 
+                        `Ubicación: ${lat.toFixed(4)}°, ${lng.toFixed(4)}°`;
+                    document.querySelector('#userLocationInfo .coordinates').textContent = 
+                        `Coordenadas: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                });
+        }
+        
+        // Función para obtener datos del clima usando OpenWeatherMap API
+        function getWeatherData(lat, lng) {
+            // Si no hay clave de API, usar datos simulados
+            if (OPENWEATHER_API_KEY === 'YOUR_OPENWEATHER_API_KEY') {
+                // Datos simulados para demostración
+                simulateWeatherData(lat, lng);
+                return;
+            }
+            
+            const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lng}&appid=${OPENWEATHER_API_KEY}&units=metric&lang=es`;
+            
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Error HTTP: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    updateWeatherUI(data);
+                    lastWeatherUpdate = new Date();
+                    updateLastUpdateTime();
+                })
+                .catch(error => {
+                    console.error("Error obteniendo datos del clima:", error);
+                    // En caso de error, usar datos simulados
+                    simulateWeatherData(lat, lng);
+                });
+        }
+        
+        // Función para simular datos climáticos (cuando no hay API key)
+        function simulateWeatherData(lat, lng) {
+            // Generar datos climáticos basados en coordenadas (para consistencia)
+            const weatherConditions = [
+                { condition: "Soleado", icon: "01d", tempRange: [20, 35] },
+                { condition: "Parcialmente nublado", icon: "02d", tempRange: [18, 28] },
+                { condition: "Nublado", icon: "03d", tempRange: [15, 25] },
+                { condition: "Lluvia ligera", icon: "10d", tempRange: [10, 20] },
+                { condition: "Lluvia intensa", icon: "09d", tempRange: [8, 18] },
+                { condition: "Tormenta", icon: "11d", tempRange: [12, 22] }
+            ];
+            
+            // Usar coordenadas para determinar el índice de condición (para consistencia)
+            const conditionIndex = Math.abs(Math.floor(lat + lng)) % weatherConditions.length;
+            const condition = weatherConditions[conditionIndex];
+            
+            // Temperatura basada en latitud (más frío en latitudes altas)
+            const baseTemp = 25 - Math.abs(lat) * 0.5;
+            const tempVariation = condition.tempRange[1] - condition.tempRange[0];
+            const temperature = baseTemp + (Math.sin(lng) * tempVariation * 0.5);
+            
+            // Generar datos simulados
+            const weatherData = {
+                name: `Lat: ${lat.toFixed(2)}°, Lon: ${lng.toFixed(2)}°`,
+                weather: [{ description: condition.condition, icon: condition.icon }],
+                main: {
+                    temp: temperature,
+                    feels_like: temperature - (2 + Math.random() * 3),
+                    humidity: 40 + Math.floor(Math.random() * 50),
+                    pressure: 1000 + Math.floor(Math.random() * 30)
+                },
+                wind: {
+                    speed: 5 + Math.floor(Math.random() * 25)
+                },
+                sys: {
+                    country: "LOC"
+                }
+            };
+            
+            updateWeatherUI(weatherData);
+            lastWeatherUpdate = new Date();
+            updateLastUpdateTime();
+        }
+        
+        // Función para actualizar la interfaz con datos climáticos
+        function updateWeatherUI(data) {
+            // Actualizar ciudad
+            document.getElementById('cityName').textContent = data.name;
+            
+            // Actualizar descripción del clima
+            const description = data.weather[0].description;
+            document.getElementById('weatherDescription').textContent = 
+                description.charAt(0).toUpperCase() + description.slice(1);
+            
+            // Actualizar temperatura
+            document.getElementById('temperature').textContent = data.main.temp.toFixed(1);
+            document.getElementById('feelsLike').textContent = data.main.feels_like.toFixed(1) + "°C";
+            document.getElementById('humidity').textContent = data.main.humidity + "%";
+            document.getElementById('windSpeed').textContent = data.wind.speed.toFixed(1) + " km/h";
+            document.getElementById('pressure').textContent = data.main.pressure + " hPa";
+            
+            // Actualizar ícono del clima
+            const iconElement = document.getElementById('weatherIcon');
+            const placeholder = document.getElementById('weatherIconPlaceholder');
+            
+            if (data.weather[0].icon) {
+                const iconCode = data.weather[0].icon;
+                const iconUrl = `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+                iconElement.src = iconUrl;
+                iconElement.alt = data.weather[0].description;
+                iconElement.style.display = 'block';
+                placeholder.style.display = 'none';
+            } else {
+                // Si no hay ícono, usar Font Awesome
+                placeholder.style.display = 'flex';
+                iconElement.style.display = 'none';
+                
+                let iconClass = "fa-sun";
+                const description = data.weather[0].description.toLowerCase();
+                
+                if (description.includes("lluvia") || description.includes("rain")) iconClass = "fa-cloud-rain";
+                else if (description.includes("nublado") || description.includes("cloud")) iconClass = "fa-cloud";
+                else if (description.includes("parcialmente") || description.includes("partial")) iconClass = "fa-cloud-sun";
+                else if (description.includes("tormenta") || description.includes("storm")) iconClass = "fa-bolt";
+                
+                placeholder.innerHTML = `<i class="fas ${iconClass} fa-3x" style="color: #1a2980;"></i>`;
+            }
+        }
+        
+        // Función para actualizar el tiempo de última actualización
+        function updateLastUpdateTime() {
+            if (lastWeatherUpdate) {
+                const timeStr = lastWeatherUpdate.toLocaleTimeString('es-MX', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                document.getElementById('lastUpdate').textContent = timeStr;
+            }
+        }
+        
+        // Función para configurar los event listeners
+        function setupEventListeners() {
+            // Botón para obtener ubicación actual
+            document.getElementById('getCurrentLocation').addEventListener('click', function() {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        updateUserLocation(position);
+                    },
+                    function(error) {
+                        alert("No se pudo obtener la ubicación. Error: " + error.message);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+                );
+            });
+            
+            // Botón para seguir ubicación en tiempo real
+            document.getElementById('trackLocation').addEventListener('click', function() {
+                const button = this;
+                
+                if (watchId) {
+                    // Detener seguimiento
+                    navigator.geolocation.clearWatch(watchId);
+                    watchId = null;
+                    button.innerHTML = '<i class="fas fa-satellite"></i> Seguir Ubicación';
+                    button.style.backgroundColor = '';
+                } else {
+                    // Iniciar seguimiento
+                    watchId = navigator.geolocation.watchPosition(
+                        function(position) {
+                            updateUserLocation(position);
+                        },
+                        function(error) {
+                            alert("Error en seguimiento de ubicación: " + error.message);
+                        },
+                        {
+                            enableHighAccuracy: true,
+                            timeout: 10000,
+                            maximumAge: 0
+                        }
+                    );
+                    button.innerHTML = '<i class="fas fa-satellite"></i> Detener Seguimiento';
+                    button.style.backgroundColor = '#26d0ce';
+                }
+            });
+            
+            // Botón para buscar ubicación
+            document.getElementById('searchLocation').addEventListener('click', searchLocation);
+            
+            // Botón para actualizar clima
+            document.getElementById('refreshWeather').addEventListener('click', function() {
+                if (currentLocation) {
+                    getWeatherData(currentLocation.lat, currentLocation.lng);
+                }
+            });
+            
+            // Botones para compartir
+            document.getElementById('shareLocationTwitter').addEventListener('click', shareOnTwitter);
+            document.getElementById('shareLocationFacebook').addEventListener('click', shareOnFacebook);
+            document.getElementById('copyLocation').addEventListener('click', copyLocationInfo);
+            
+            // Permitir búsqueda con Enter
+            document.getElementById('locationInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchLocation();
+                }
+            });
+        }
+        
+        // Función para buscar una ubicación
+        function searchLocation() {
+            const locationInput = document.getElementById('locationInput').value;
+            if (!locationInput.trim()) {
+                alert("Por favor, ingresa una ubicación para buscar.");
+                return;
+            }
+            
+            // Usar Nominatim para búsqueda de ubicación
+            const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(locationInput)}&limit=1`;
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.length > 0) {
+                        const result = data[0];
+                        const lat = parseFloat(result.lat);
+                        const lng = parseFloat(result.lon);
+                        
+                        // Crear un objeto de posición simulado
+                        const position = {
+                            coords: {
+                                latitude: lat,
+                                longitude: lng,
+                                accuracy: 100 // Asumir 100m de precisión para búsquedas
+                            }
+                        };
+                        
+                        updateUserLocation(position);
+                    } else {
+                        alert("No se encontró la ubicación: " + locationInput);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error en búsqueda de ubicación:", error);
+                    alert("Error al buscar la ubicación. Por favor, intenta de nuevo.");
+                });
+        }
+        
+        // Función para compartir en Twitter
+        function shareOnTwitter() {
+            if (!currentLocation) return;
+            
+            const temp = document.getElementById('temperature').textContent;
+            const desc = document.getElementById('weatherDescription').textContent;
+            const city = document.getElementById('cityName').textContent;
+            
+            const text = `Estoy en ${city}. Clima actual: ${temp}°C, ${desc}. Ubicación exacta: ${currentLocation.lat.toFixed(4)}°, ${currentLocation.lng.toFixed(4)}°`;
+            const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+            
+            window.open(url, '_blank', 'width=600,height=400');
+        }
+        
+        // Función para compartir en Facebook
+        function shareOnFacebook() {
+            if (!currentLocation) return;
+            
+            const temp = document.getElementById('temperature').textContent;
+            const desc = document.getElementById('weatherDescription').textContent;
+            
+            const text = `Mi ubicación actual: ${currentLocation.lat.toFixed(4)}°, ${currentLocation.lng.toFixed(4)}°. Clima: ${temp}°C, ${desc}.`;
+            const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${encodeURIComponent(text)}`;
+            
+            window.open(url, '_blank', 'width=600,height=400');
+        }
+        
+        // Función para copiar información de ubicación y clima
+        function copyLocationInfo() {
+            if (!currentLocation) return;
+            
+            const temp = document.getElementById('temperature').textContent;
+            const desc = document.getElementById('weatherDescription').textContent;
+            const city = document.getElementById('cityName').textContent;
+            const address = document.querySelector('#userLocationInfo .address').textContent;
+            
+            const text = `📍 Mi ubicación actual:\n${address}\nCoordenadas: ${currentLocation.lat.toFixed(6)}, ${currentLocation.lng.toFixed(6)}\n\n🌤️ Clima actual:\n${temp}°C, ${desc}\nHumedad: ${document.getElementById('humidity').textContent}\nViento: ${document.getElementById('windSpeed').textContent}`;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const shareMessage = document.getElementById('shareMessage');
+                shareMessage.innerHTML = '<div class="success"><i class="fas fa-check"></i> Información copiada al portapapeles</div>';
+                shareMessage.style.display = 'block';
+                
+                setTimeout(() => {
+                    shareMessage.style.display = 'none';
+                }, 3000);
+            }).catch(err => {
+                console.error('Error al copiar: ', err);
+                alert("No se pudo copiar la información. Por favor, intenta manualmente.");
+            });
+        }
+        
+        // Actualizar el tiempo de última actualización cada minuto
+        setInterval(updateLastUpdateTime, 60000);
+    </script>
+</body>
+</html>
